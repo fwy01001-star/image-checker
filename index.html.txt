@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图像清晰度检测小工具</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+    h2 { color: #333; }
+    .result { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 10px; background: #f9f9f9; }
+    input[type=file] { margin: 20px; }
+  </style>
+</head>
+<body>
+  <h2>📷 图像清晰度检测小工具</h2>
+  <p>请选择一张图片，查看是否适合印刷</p>
+  <input type="file" accept="image/*" onchange="checkImage(event)">
+  <div id="output" class="result"></div>
+
+  <script>
+    function checkImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.onload = function () {
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+
+        // 假设 DPI（很多手机照片不会写入 DPI 信息，这里默认 300）
+        let dpi = 300;
+
+        const printWidthIn = width / dpi;
+        const printHeightIn = height / dpi;
+        const printWidthCm = (printWidthIn * 2.54).toFixed(1);
+        const printHeightCm = (printHeightIn * 2.54).toFixed(1);
+
+        let usage = "";
+        if (dpi < 150) {
+          usage = "🔴 仅适合网页/屏幕展示，不适合印刷。";
+        } else if (dpi < 300) {
+          usage = "🟡 适合普通打印（文档、PPT）。";
+        } else {
+          usage = "🟢 适合高质量印刷（宣传单、杂志）。";
+        }
+
+        document.getElementById("output").innerHTML = `
+          <b>=== 检测结果 ===</b><br><br>
+          像素尺寸：${width} x ${height} px<br>
+          假设DPI：${dpi}<br>
+          可印刷尺寸：${printWidthCm} cm × ${printHeightCm} cm<br><br>
+          <b>适用范围：</b> ${usage}
+        `;
+      };
+      img.src = URL.createObjectURL(file);
+    }
+  </script>
+</body>
+</html>
